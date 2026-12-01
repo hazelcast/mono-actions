@@ -93,8 +93,8 @@ runs:
           distribution: temurin
           gpg-private-key: ${{ inputs.gpg-private-key }}
           server-id: ${{ inputs.server-id }}
-          server-username: ${{ inputs.server-id != '' && 'MAVEN_USERNAME' || '' }}
-          server-password: ${{ inputs.server-id != '' && 'MAVEN_PASSWORD' || '' }}
+          server-username-env-var: ${{ inputs.server-id != '' && 'MAVEN_USERNAME' || '' }}
+          server-password-env-var: ${{ inputs.server-id != '' && 'MAVEN_PASSWORD' || '' }}
           
       - name: Set MAVEN_ARGS
         shell: bash
