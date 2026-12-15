@@ -21,17 +21,17 @@ jobs:
             local name=$1
             local actual=$2
             local msg="$name should not be empty (${actual})"
-            readarray -t json_array < <(jq '.[]' <<< ${actual})
+            readarray -t json_array < <(jq --raw-output '.[]' <<< "${actual}")
             declare -a EMPTY_ARRAY=()
             assert_array_not_eq EMPTY_ARRAY[@] json_array[@] "$msg" && log_success "$msg" || TESTS_RESULT=$?
           }
 
-          function assert_json_array_equals {
+          function assert_json_array_equals() {
             local name=$1
             declare -a expected=("${!2}")
             local actual=$3
             local msg="Expected ${expected[*]} for ${name}"
-            readarray -t json_array < <(jq '.[]' <<< ${actual})
+            readarray -t json_array < <(jq --raw-output '.[]' <<< "${actual}")
             assert_array_eq expected[@] json_array[@] "$msg" && log_success "$msg" || TESTS_RESULT=$?
           }
 
