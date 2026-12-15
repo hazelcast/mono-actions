@@ -16,12 +16,7 @@ runs:
       run: |
         read_json_config() {
           local query="$1"
-
-          # Existing callers and unit tests expect single-quoted arrays (e.g. ['5.6','5.7']) instead
-          # of valid JSON double-quotes (e.g. ["5.6","5.7"])
-          #
-          # TODO: Migrate callers to standard JSON and remove below `sed` replacement.
-          jq --compact-output "${query}" "${GITHUB_ACTION_PATH}/versions.json" | sed "s/\"/'/g"
+          jq --compact-output "${query}" "${GITHUB_ACTION_PATH}/versions.json"
         }
 
         echo "versions=$(read_json_config '.supported')" >> "${GITHUB_OUTPUT}"
