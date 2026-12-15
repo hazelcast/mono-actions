@@ -19,5 +19,5 @@ runs:
           jq --compact-output "${query}" "${GITHUB_ACTION_PATH}/versions.json"
         }
 
-        echo "versions=$(read_json_config '.supported')" >> "${GITHUB_OUTPUT}"
-        echo "versions-including-extended-support-plus=$(read_json_config '."extended-support-plus" + .supported')" >> "${GITHUB_OUTPUT}"
+        echo "versions=$(read_json_config '.supported')" >> ${GITHUB_OUTPUT}
+        echo "versions-including-extended-support-plus=$(read_json_config '."extended-support-plus" + .supported')" >> ${GITHUB_OUTPUT}
