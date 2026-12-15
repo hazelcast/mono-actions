@@ -1,0 +1,46 @@
+name: Test get-supported-maintenance-versions action
+
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubicloud-standard-2
+    steps:
+      - id: get-maintenance-versions
+        uses: $/get-supported-maintenance-versions
+
+      - name: Test
+        run: |
+          set -o errexit -o nounset -o pipefail ${RUNNER_DEBUG:+-x}
+          source /dev/stdin <<< "$(curl --fail --retry 5 --retry-all-errors --show-error --silent https://raw.githubusercontent.com/hazelcast/assert.sh/main/assert.sh)"
+
+          TESTS_RESULT=0
+          
+          function assert_json_array_not_empty() {
+            local name=$1
+            local actual=$2
+            local msg="$name should not be empty (${actual})"
+            readarray -t json_array < <(jq '.[]' <<< ${actual})
+            declare -a EMPTY_ARRAY=()
+            assert_array_not_eq EMPTY_ARRAY[@] json_array[@] "$msg" && log_success "$msg" || TESTS_RESULT=$?
+          }
+
+          function assert_json_array_equals {
+            local name=$1
+            declare -a expected=("${!2}")
+            local actual=$3
+            local msg="Expected ${expected[*]} for ${name}"
+            readarray -t json_array < <(jq '.[]' <<< ${actual})
+            assert_array_eq expected[@] json_array[@] "$msg" && log_success "$msg" || TESTS_RESULT=$?
+          }
+
+          assert_json_array_not_empty "versions" '${{ steps.get-maintenance-versions.outputs.versions }}'
+          assert_json_array_not_empty "versions-including-extended-support-plus" '${{ steps.get-maintenance-versions.outputs.versions-including-extended-support-plus }}'
+
+          expected=(5.6 5.7)
+          assert_json_array_equals "versions" expected[@] '${{ steps.get-maintenance-versions.outputs.versions }}'
+          expected=(5.3 5.4 5.5 5.6 5.7)
+          assert_json_array_equals "versions-including-extended-support-plus" expected[@] '${{ steps.get-maintenance-versions.outputs.versions-including-extended-support-plus }}'
+
+          assert_eq 0 "$TESTS_RESULT" "All tests should pass"
